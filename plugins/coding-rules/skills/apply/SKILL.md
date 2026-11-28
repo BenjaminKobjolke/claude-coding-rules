@@ -311,7 +311,7 @@ Merge the following pointer block into the project's `CLAUDE.md` using the same 
 
 ```markdown
 # Version
-2
+3
 
 # Coding Rules (Pointer)
 
@@ -333,6 +333,11 @@ An external tool may orchestrate the implementation itself. When a skill or run
 states that the implementation is orchestrated, ignore `IMPLEMENTATION_FLOW.md`
 entirely — the orchestrator runs those steps as its own phases. `CODING_RULES.md`
 stays binding either way.
+
+Next to `CODING_RULES.md`, apply also writes `CODING_RULES_PLAN.md`,
+`CODING_RULES_REVIEW.md` and `CODING_RULES_CODE.md`. When an orchestrator's run
+instructions name one of these step files, that file replaces `CODING_RULES.md`
+for that run; without such an instruction, `CODING_RULES.md` stays binding in full.
 
 Do not inline rules back into this file and do not use `@import` for either file —
 they are intentionally referenced, not imported.
@@ -415,7 +420,7 @@ so a later run (by either path) knows what's already applied:
 {
   "rules": { "COMMON_RULES.md": 3, "IMPLEMENTATION_FLOW.md": 25, "...": 1 },
   "delegation": "codex",
-  "pointerVersion": 2,
+  "pointerVersion": 3,
   "pluginRoot": "<absolute path to the plugin's rules/ parent, e.g. ${CLAUDE_PLUGIN_ROOT}>"
 }
 ```
