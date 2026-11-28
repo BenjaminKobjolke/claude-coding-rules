@@ -250,10 +250,11 @@ def self_test():
     from self_test_php_split import self_test as test_php_split
     from self_test_python_split import self_test as test_python_split
     from self_test_shipped_rules import self_test as test_shipped_rules
+    from self_test_skill_docs import self_test as test_skill_docs
 
     for test in (
         test_blocks, test_project_setup, test_php_split, test_python_split,
-        test_shipped_rules
+        test_shipped_rules, test_skill_docs
     ):
         test()
     print("self-test OK")
