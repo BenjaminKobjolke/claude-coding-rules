@@ -1,5 +1,5 @@
 # Version
-1
+2
 
 Increase this version number whenever this rule file changes.
 
@@ -47,6 +47,11 @@ Ask the user whether to opt into graphify before following these setup steps.
    - `--directed` is **required**. Without it the graph is undirected and total edge count blends
      incoming and outgoing — you cannot tell a healthy shared base (high fan-**in**) from a god
      class (high fan-**out**).
+   - The first build must use the skill command above. The standalone CLI (`graphify extract <dir>`,
+     including `--code-only`, and `graphify update` when no `graph.json` exists) has no directed
+     option and writes `directed: false`. Check that `graphify-out/graph.json` has `directed: true`
+     after the first build; if not, rebuild with the skill — do not hand-edit the flag because an
+     undirected build has already merged edges of both directions.
    - **Scoping does not exclude vendored code committed *inside* `<code-dir>`** (e.g.
      `application/libs/`, `src/vendor/`, a bundled third-party SDK) — those aren't
      gitignored, so graphify scans them and the graph drowns in someone else's classes
