@@ -26,6 +26,10 @@ def self_test():
     generated_report = run(
         generated_project, generated_plugin, ["SAMPLE.md"], "neither"
     )
+    assert list(generated_report) == [
+        "rules", "split_kept", "pointer", "delegation", "hooks",
+        "needs_user_decision", "errors", "step_files",
+    ], generated_report
     expected_step_files = list(step_rules.STEP_FILES.values())
     assert generated_report["step_files"] == expected_step_files, generated_report
     complete_rules = read_text(generated_project / RULES_FILE)
