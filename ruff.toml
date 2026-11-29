@@ -1,0 +1,3 @@
+# Read by cli-code-analyzer's ruff_analyze, which has no threshold option.
+[lint.mccabe]
+max-complexity = 10

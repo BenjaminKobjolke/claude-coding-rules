@@ -47,7 +47,8 @@
     "select": [
       "E",
       "F",
-      "W"
+      "W",
+      "C901"
     ],
     "ignore": [],
     "exclude_patterns": [
