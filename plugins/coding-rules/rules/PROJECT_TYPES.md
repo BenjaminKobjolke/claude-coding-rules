@@ -1,5 +1,5 @@
 # Version
-17
+18
 
 Increase this version number whenever this rule file changes.
 
@@ -18,6 +18,7 @@ uses one variant in `project_type/rest_api/`:
 
 - `rest_api/JWT_AUTH.md` for Bearer/JWT login.
 - `rest_api/API_KEY_AUTH.md` for static admin and user API keys.
+- `rest_api/SESSION_AUTH.md` for PHP session login with user and machine roles and a health-only API key.
 
 Covers project structure, route conventions (`/api/v1/`), `AbstractController` response
 helpers, service/repository/presenter layers, auth + CORS middleware, `SyncTables`

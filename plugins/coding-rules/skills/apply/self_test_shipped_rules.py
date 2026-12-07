@@ -16,6 +16,7 @@ import self_test_landing_page_content as landing_page_content_test
 import self_test_api_contract as api_contract_test
 import self_test_javascript_runtime as javascript_runtime_test
 import self_test_windows_cli_helpers as windows_cli_helpers_test
+import self_test_session_auth as session_auth_test
 import re
 import tempfile
 
@@ -289,3 +290,4 @@ def self_test():
     api_contract_test.self_test(shipped_root, shipped_versions)
     javascript_runtime_test.self_test(shipped_root, shipped_versions)
     windows_cli_helpers_test.self_test(shipped_root, shipped_versions)
+    session_auth_test.self_test(shipped_root, shipped_versions)

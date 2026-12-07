@@ -62,9 +62,11 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/COMMON_RULES.md` and `${CLAUDE_PLUGIN_R
   APK). Skip it for library/plugin packages (pub packages whose only app is `example/`) —
   they get `FLUTTER_RULES.md` alone.
 - REST API auth variants: with `project_type/REST_API.md`, include exactly one of
-  `project_type/rest_api/JWT_AUTH.md` (`firebase/php-jwt` in `composer.json`, Bearer tokens)
-  or `project_type/rest_api/API_KEY_AUTH.md` (API-key header, admin key in config). Ask when
-  the code shows neither or both.
+  `JWT_AUTH.md` (`firebase/php-jwt`, Bearer tokens), `API_KEY_AUTH.md` (API-key header
+  authenticates users, admin key in config) or `project_type/rest_api/SESSION_AUTH.md`
+  (`session_start()` and login state in `$_SESSION` in the PHP code, often a machine account
+  in config; any API key there only guards health or version checks — then this variant, not
+  `API_KEY_AUTH.md`). Ask when the code shows none or more than one.
 - Project-type rules: see `PROJECT_TYPES.md` for the overview, files in `project_type/`
 - Supplemental rules: `DESIGN_RULES.md` — include when the project has a user interface
   (desktop, web, mobile, TUI); skip it for libraries, APIs, and headless tools

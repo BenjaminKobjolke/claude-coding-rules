@@ -1,5 +1,5 @@
 # Version
-14
+15
 
 Increase this version number whenever this rule file changes.
 
@@ -114,7 +114,7 @@ Applies when this API serves an app covered by `COMMON_RULES.md` → "App Error 
 - Accept reports at `POST /api/v1/app-errors` from guests; link a report to an account when a valid user token is provided. Treat an invalid token as a guest submission rather than rejecting the report.
 - Validate through an input value object. Redact and cap all report text again on the server. Do not store the client IP address, request headers, or request body.
 - Rate-limit by socket address, ignoring `X-Forwarded-For`, with a configurable limit. Apply configured retention and prune expired reports.
-- Provide a protected `GET` read route on the same resource for admins or the scheduled check only. Guard it using the API's auth variant: an admin role for JWT auth, or an admin key for API-key auth. Follow "List Endpoints: Paging, Sorting, Filtering (BINDING)" with filters for kind, platform, app version, and time range, ordered newest first.
+- Provide a protected `GET` read route on the same resource for admins or the scheduled check only. Guard it using the API's auth variant: an admin role for JWT auth, an admin key for API-key auth, or the machine role for session auth. Follow "List Endpoints: Paging, Sorting, Filtering (BINDING)" with filters for kind, platform, app version, and time range, ordered newest first.
 - Document submission and retrieval in `docs/APP_ERROR_REPORTS.md` and the API testing collection.
 
 Turbo Habits API is the intake reference.
@@ -773,6 +773,7 @@ Exactly one authentication variant applies on top of these shared REST API rules
 
 - `project_type/rest_api/JWT_AUTH.md` for JWT Bearer tokens.
 - `project_type/rest_api/API_KEY_AUTH.md` for static API keys.
+- `project_type/rest_api/SESSION_AUTH.md` for PHP sessions with user and machine roles, where an API key guards only health and version checks.
 
 Every variant keeps authentication middleware on the protected route group, sets the `user_id`
 and `auth_type` request attributes for authenticated users, and lets controllers read the user ID
