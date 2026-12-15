@@ -2,7 +2,7 @@
 REM TEMPLATE - replace before use (see FAST_TESTS.md):
 REM   __LOCAL_DB__    local MySQL database name the mirror is written to (e.g. my_api)
 REM   __LIVE_DB__     human name of the live DB, comments only
-REM   __BACKUP_DIR__  folder holding the sqlbackup JSON configs, e.g. E:\[--Sync--]\Backups\my_api\sql
+REM   __BACKUP_DIR__  folder holding the sqlbackup JSON configs, e.g. D:\Sync\Backups\my_api\sql
 REM   __PROJECT__     JSON basename: __BACKUP_DIR__\__PROJECT__.json (live) + __PROJECT___local.json (local)
 setlocal
 REM Non-interactive: overwrite local '__LOCAL_DB__' with a fresh copy of the live
