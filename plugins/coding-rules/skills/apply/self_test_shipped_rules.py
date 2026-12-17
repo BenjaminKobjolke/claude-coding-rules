@@ -17,11 +17,12 @@ import self_test_api_contract as api_contract_test
 import self_test_javascript_runtime as javascript_runtime_test
 import self_test_windows_cli_helpers as windows_cli_helpers_test
 import self_test_session_auth as session_auth_test
+import self_test_python_cli_mcp as python_cli_mcp_test
 import re
 import tempfile
 
 
-def self_test():
+def _test_flutter_split():
     # Flutter v13 app-only rules move into a supplement on the v14 apply.
     # A demo application under example/ must not classify the package as an app.
     for app in (True, False):
@@ -84,6 +85,10 @@ def self_test():
         assert again["split_kept"] == [] and all(
             item["status"] == "unchanged" for item in again["rules"]), again
         assert read_text(flutter_project / RULES_FILE) == result
+
+
+def self_test():
+    _test_flutter_split()
 
     # C# v1 rules move the WinForms sections to an optional block on the v2 apply.
     for desktop in (True, False):
@@ -291,3 +296,4 @@ def self_test():
     javascript_runtime_test.self_test(shipped_root, shipped_versions)
     windows_cli_helpers_test.self_test(shipped_root, shipped_versions)
     session_auth_test.self_test(shipped_root, shipped_versions)
+    python_cli_mcp_test.self_test(shipped_root)

@@ -1,5 +1,5 @@
 # Version
-18
+19
 
 Increase this version number whenever this rule file changes.
 
@@ -36,6 +36,29 @@ requiring a particular frontend build tool.
 
 Pair with `PYTHON_RULES.md`. `DESIGN_RULES.md` applies when the service includes a user-facing
 browser interface.
+
+## Python CLI — `project_type/PYTHON_CLI.md`
+
+Packaged Python command-line applications, watchers, and utilities with installed command entry
+points or commands such as `argparse`. Pair with `PYTHON_RULES.md`; keep the existing parser.
+The guidance covers import-safe entry points, one typed operation layer shared across adapters,
+resource ownership, optional loopback diagnostics, and isolated tests.
+
+| Evidence in the project | Selection |
+| --- | --- |
+| Python package manifest plus CLI entry points or `argparse` commands | `PYTHON_RULES.md` + `project_type/PYTHON_CLI.md` |
+| Python MCP SDK FastMCP imports, explicit tool registrations, and an stdio launch path | Offer the optional `implementation_flow_addons/mcp_server_python.md` only after consent; pair it with `PYTHON_RULES.md` and the CLI type when CLI entry points also exist |
+| An MCP package dependency without FastMCP registrations and stdio launch code | Does not establish an MCP server; do not offer the MCP addon on that evidence alone |
+| FastAPI or another real ASGI service | Use `project_type/PYTHON_WEB_SERVICE.md`; an optional loopback stdlib diagnostics listener alone does not qualify |
+
+For a packaged argparse watcher serving Python SDK FastMCP over stdio, the selection is
+`COMMON_RULES.md`, `IMPLEMENTATION_FLOW.md`, `PYTHON_RULES.md`,
+`project_type/PYTHON_CLI.md`, and, with consent,
+`implementation_flow_addons/mcp_server_python.md`. A CLI-only project omits the MCP addon.
+Add `implementation_flow_addons/graphify.md` and
+`implementation_flow_addons/graphify_flow.md` only under graphify's separate opt-in. The Python
+MCP addon is scoped to the Python MCP SDK's FastMCP stdio transport; PHP and Rust servers keep
+their existing addons, and ASGI services keep the web-service type.
 
 ## PHP Library — `project_type/PHP_LIBRARY.md`
 

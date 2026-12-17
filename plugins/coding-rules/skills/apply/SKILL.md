@@ -41,6 +41,10 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/COMMON_RULES.md` and `${CLAUDE_PLUGIN_R
   application's plugin runtime. Pair it with `PYTHON_RULES.md`; skip it for standalone
   desktop applications, which use `python/GUI.md` when built with PySide6 or `python/TKINTER.md` when built with tkinter. On first setup,
   pick by project type and ask when unsure.
+- Python CLI projects: a packaged Python project with installed command entry points or
+  commands such as `argparse` also gets `project_type/PYTHON_CLI.md`, paired with
+  `PYTHON_RULES.md`. Keep the existing parser. Do not select the CLI type for standalone helper
+  scripts without a package manifest; those follow the applicable helper rules.
 - C# optional rules: `csharp/WINFORMS.md` for Windows Forms desktop apps
   (`System.Windows.Forms` / `<UseWindowsForms>` in the `.csproj`); skip it for console
   tools, services and libraries. An existing C# project crossing the v2 split keeps it
@@ -79,6 +83,27 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/COMMON_RULES.md` and `${CLAUDE_PLUGIN_R
   should expose, an MCP server via `xida/api-mcp`. `implementation_flow_addons/mcp_server_rust.md`
   is the single-file addon to ask about for Rust projects serving MCP over stdio (a crate
   implementing `initialize` / `tools/list`, or depending on an MCP SDK crate such as `rmcp`).
+  For Python, offer `implementation_flow_addons/mcp_server_python.md` only when code evidence
+  shows the Python MCP SDK's FastMCP imports, explicit tool registrations, and an stdio launch
+  path. An MCP dependency alone is not evidence that the project serves MCP. Pair this optional
+  addon with `PYTHON_RULES.md` and, when the project also has CLI entry points, with
+  `project_type/PYTHON_CLI.md`. A stdlib HTTP diagnostics listener bound to loopback does not
+  select `project_type/PYTHON_WEB_SERVICE.md`; actual FastAPI/ASGI services still use that type.
+
+### Python CLI and MCP selection examples
+
+For a packaged argparse watcher with Python SDK FastMCP over stdio, when the user has opted into
+both graphify and the Python MCP addon, select exactly:
+
+`COMMON_RULES.md`, `IMPLEMENTATION_FLOW.md`, `PYTHON_RULES.md`,
+`project_type/PYTHON_CLI.md`, `implementation_flow_addons/mcp_server_python.md`,
+`implementation_flow_addons/graphify.md`, and `implementation_flow_addons/graphify_flow.md`.
+
+The two graphify files require their own independent opt-in; omit both unless accepted. The setup
+guide `graphify_setup_files/SETUP.md` is read when wiring graphify up, not passed to `--rules`.
+For a packaged CLI with no MCP server, use the same selection without
+`implementation_flow_addons/mcp_server_python.md`. Keep PHP, Rust, and ASGI services on their
+existing MCP and service rules; this Python addon covers only Python SDK FastMCP over stdio.
 
 If `<project>/coding-rules.json` already exists, read it: its `rules` map is the
 project's declared selection (keys are paths relative to `rules/`, e.g. `PYTHON_RULES.md`,
