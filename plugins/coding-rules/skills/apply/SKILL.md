@@ -155,14 +155,15 @@ self-heals a drifted manifest.
 ## Fast path — `apply.py`
 
 <!-- claude-code-only:start -->
-Detect a Python interpreter: try `python --version`, then `python3`, then
-`py`. If one works, use it to run the deterministic core instead of doing
+Detect a Python 3 interpreter: try `python3 --version`, then `python`, then
+`py` (macOS ships only `python3`). Use the first that works for the whole
+command, including `--python`. If one works, use it to run the deterministic core instead of doing
 Phases B–E by hand. Tell the user which interpreter was found, e.g. "Found
-`python`, applying rules via apply.py." — this is the signal for whether the
+`python3`, applying rules via apply.py." — this is the signal for whether the
 fast path or the fallback ran.
 
 ```
-python <plugin-root>/skills/apply/apply.py \
+python3 <plugin-root>/skills/apply/apply.py \
   --project <project-root> \
   --plugin-root <plugin-root> \
   --rules <comma-separated paths from Phase A, e.g. COMMON_RULES.md,IMPLEMENTATION_FLOW.md,PYTHON_RULES.md> \
@@ -213,7 +214,7 @@ Gotchas seen in practice:
   also exclude vendored binaries and bundle folders.
 
 If no interpreter works, skip this fast path and use the fallback below
-instead — tell the user: "No Python interpreter found (`python`/`python3`/`py`
+instead — tell the user: "No Python interpreter found (`python3`/`python`/`py`
 all failed) — applying rules manually, apply.py not used."
 <!-- claude-code-only:end -->
 
@@ -433,8 +434,9 @@ This phase only cleans up the old per-project install, if present:
 
 Note for the user: plan-mode sessions get the reminder at plan acceptance; all
 other sessions get it on the first code edit (tracked per session via a marker
-file in the temp dir, silent for later edits). The plugin hook runs `python` —
-if that is not on PATH, Claude Code reports a non-blocking hook warning.
+file in the temp dir, silent for later edits). The plugin hook runs through
+`hooks/run_python.sh`, which uses the first working `python3`, `python` or
+`py`; with none on PATH the hook stays silent.
 
 <!-- claude-code-only:end -->
 

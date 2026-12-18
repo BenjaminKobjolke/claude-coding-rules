@@ -9,6 +9,13 @@ claude plugin marketplace add D:\GIT\BenjaminKobjolke\claude-coding-rules
 claude plugin install coding-rules@claude-coding-rules
 ```
 
+On macOS or Linux, pass the POSIX path of the clone:
+
+```
+claude plugin marketplace add /Users/<you>/GitHub/BenjaminKobjolke/claude-coding-rules
+claude plugin install coding-rules@claude-coding-rules
+```
+
 The marketplace is registered in user settings and points at the local folder;
 the plugin installs at user scope.
 

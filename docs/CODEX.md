@@ -16,10 +16,14 @@ From Claude Code (with the plugin installed):
 Or manually, from a clone of this repo:
 
 ```bash
-python plugins/coding-rules/skills/sync-codex/sync_to_codex.py
+python3 plugins/coding-rules/skills/sync-codex/sync_skills.py
 ```
 
-(`python3` or `py` if `python` is not on PATH.)
+On Windows use `python` or `py` if `python3` is not on PATH. Pass `pi` as the argument to
+install into the pi agent (`~/.pi/agent/skills`) instead of Codex.
+
+The skill folder is `~/.codex/skills` on every platform (`%USERPROFILE%\.codex\skills` on
+Windows). On macOS and Linux the bundled `coding_rules_delegate.sh` keeps its execute bit.
 
 ## What gets installed
 
@@ -51,7 +55,7 @@ as the skill names stay `coding-rules-apply` / `coding-rules-enforce`.
 ## Verify
 
 ```bash
-python plugins/coding-rules/skills/sync-codex/sync_to_codex.py --self-test
+python3 plugins/coding-rules/skills/sync-codex/sync_skills.py --self-test
 ```
 
 In Codex, the skills appear as `coding-rules-apply` and `coding-rules-enforce`.

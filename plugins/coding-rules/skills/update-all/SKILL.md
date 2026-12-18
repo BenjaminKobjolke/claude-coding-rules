@@ -7,8 +7,10 @@ description: Update projects that use the coding rules to the current rule versi
 Run:
 
 ```text
-python ${CLAUDE_PLUGIN_ROOT}/skills/update-all/update_all.py
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/update-all/update_all.py"
 ```
+
+If `python3` is not on PATH, try `python` or `py`.
 
 Pass `--project <path>` to update a specific project folder instead of scanning the configured
 folders. Repeat the option to process several projects; explicit project paths do not need a

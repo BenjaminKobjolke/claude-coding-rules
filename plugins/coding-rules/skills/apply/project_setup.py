@@ -1,10 +1,13 @@
 """Project headers, pointers, delegation, and hook setup."""
 
 import json
+import os
 
 from apply_constants import (
     MANAGED_COMMENT, MARKER_RE, POINTER_BLOCK_TEMPLATE, POINTER_TITLE,
 )
+
+EXECUTE_BITS = 0o111
 from file_io import read_text, write_text
 from rule_blocks import parse_block_version, parse_managed, split_orphan_tail
 
@@ -135,7 +138,19 @@ def install_delegate_wrappers(project, plugin_root):
         if not destination.exists() or read_text(destination) != source:
             write_text(destination, source)
             changed = True
+        if name.endswith(".sh") and ensure_executable(destination):
+            changed = True
     return changed
+
+def ensure_executable(path):
+    """Add execute bits on POSIX (macOS/Linux run the .sh directly). Return whether changed."""
+    if os.name == "nt":
+        return False
+    mode = path.stat().st_mode
+    if mode & EXECUTE_BITS == EXECUTE_BITS:
+        return False
+    path.chmod(mode | EXECUTE_BITS)
+    return True
 
 def uninstall_local_hooks(project):
     """Remove the legacy per-project reminder-hook install.

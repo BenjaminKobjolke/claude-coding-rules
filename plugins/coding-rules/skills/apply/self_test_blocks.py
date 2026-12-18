@@ -4,6 +4,7 @@ from apply import check_versions, run
 from apply_constants import RULES_FILE
 from file_io import read_text, save_json, write_text
 from pathlib import Path
+import os
 from project_setup import install_delegate_wrappers
 from rule_blocks import (
     block_is_tailored, parse_block_version, parse_managed, parse_source_version_title,
@@ -92,6 +93,17 @@ def self_test():
     )
     assert install_delegate_wrappers(wrapper_root, wrapper_plugin)
     assert read_text(installed) == "shell v2\n"
+    if os.name != "nt":
+        # macOS/Linux run the wrapper directly, so it must stay executable,
+        # also when an older apply left a non-executable copy behind.
+        assert installed.stat().st_mode & 0o111 == 0o111, oct(installed.stat().st_mode)
+        installed.chmod(0o644)
+        repaired_mtime = installed.stat().st_mtime_ns
+        assert install_delegate_wrappers(wrapper_root, wrapper_plugin)
+        assert installed.stat().st_mode & 0o111 == 0o111, oct(installed.stat().st_mode)
+        assert read_text(installed) == "shell v2\n"
+        assert installed.stat().st_mtime_ns == repaired_mtime
+        assert not install_delegate_wrappers(wrapper_root, wrapper_plugin)
     # parse_source_version_title
     v, t = parse_source_version_title("# Version\n3\n\ntext\n\n# My Title\n\nbody\n")
     assert (v, t) == (3, "# My Title"), (v, t)

@@ -12,6 +12,9 @@ Project types: REST API, Frontend SPA, Server-rendered PHP frontend, Landing-pag
 /plugin install coding-rules@claude-coding-rules
 ```
 
+Works on Windows, macOS and Linux. Needs Python 3 on PATH (`python3` on macOS and Linux;
+`python` or `py` on Windows).
+
 For developing the plugin from a local clone, see [DEBUG.md](DEBUG.md).
 
 ## Skills
@@ -28,7 +31,8 @@ For developing the plugin from a local clone, see [DEBUG.md](DEBUG.md).
 ## Update all projects
 
 Copy `plugins/coding-rules/settings.example.json` to `~/.coding-rules/settings.json`, set the
-folders to scan, then run `/coding-rules:update-all`. Use `--dry-run` with the underlying
+folders to scan (the example shows Windows paths such as `D:\GIT`; on macOS use paths such as
+`/Users/<you>/GitHub`), then run `/coding-rules:update-all`. Use `--dry-run` with the underlying
 `update_all.py` script to list updates without changing projects. Repositories already current
 are left untouched; conflicts are reported for a manual `/coding-rules:apply` run.
 For scripted use, such as the nightly watcher, pass repeatable `--project <path>` options and
@@ -40,10 +44,11 @@ Codex has no plugin marketplace — skills are folders in `~/.codex/skills/`. Ei
 `/coding-rules:sync-codex` from Claude Code, or clone this repo and run:
 
 ```bash
-python plugins/coding-rules/skills/sync-codex/sync_to_codex.py
+python3 plugins/coding-rules/skills/sync-codex/sync_skills.py      # Codex: ~/.codex/skills
+python3 plugins/coding-rules/skills/sync-codex/sync_skills.py pi   # pi: ~/.pi/agent/skills
 ```
 
-This installs `coding-rules-apply` and `coding-rules-enforce` as Codex skills with the
+(On Windows use `python` or `py`.) This installs `coding-rules-apply` and `coding-rules-enforce` as Codex skills with the
 rule files bundled. Re-run after updating the repo. Details: [docs/CODEX.md](docs/CODEX.md).
 
 ## Optional addons

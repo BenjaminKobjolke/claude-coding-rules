@@ -11,9 +11,9 @@ the plugin's `apply` and `enforce` skills there as `coding-rules-apply` and
 Run the bundled script:
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/skills/sync-codex/sync_skills.py" pi
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/sync-codex/sync_skills.py" pi
 ```
 
 Re-run it any time the rules or skills change to update the pi copies.
 
-If `python` is not on PATH, try `python3` or `py`.
+If `python3` is not on PATH, try `python` or `py`.

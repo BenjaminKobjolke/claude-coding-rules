@@ -11,9 +11,9 @@ with the rule files bundled.
 Run the bundled script:
 
 ```bash
-python "${CLAUDE_PLUGIN_ROOT}/skills/sync-codex/sync_skills.py"
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/sync-codex/sync_skills.py"
 ```
 
 Re-run it any time the rules or skills change to update the Codex copies.
 
-If `python` is not on PATH, try `python3` or `py`.
+If `python3` is not on PATH, try `python` or `py`.
