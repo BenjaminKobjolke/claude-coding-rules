@@ -21,6 +21,10 @@ REM   [2/2] Smoke test -- confirm the live root graph exists, is directed, and
 REM         answers a query. This is the "does graphify actually work here" check.
 REM ===========================================================================
 
+REM Exit code: 0 when every step worked, 1 when any failed; later steps still run.
+REM ("||" also catches the negative codes of a crash, "if errorlevel 1" does not.)
+set "RESULT=0"
+
 REM ---- adjust this to your project's code folder -------------------------------
 set "CODE_DIR=lib"
 REM -----------------------------------------------------------------------------
@@ -46,7 +50,7 @@ if errorlevel 1 (
 
 echo === [1/2] live-graph AST refresh (no LLM) : %CODE_DIR% ===
 set "GRAPHIFY_OUT=%CD%\graphify-out"
-"%GRAPHIFY%" update "%CD%\%CODE_DIR%"
+"%GRAPHIFY%" update "%CD%\%CODE_DIR%" || set "RESULT=1"
 echo.
 
 echo === [2/2] smoke test: live root graph ===
@@ -58,15 +62,15 @@ if not exist "graphify-out\graph.json" (
 REM Report directed flag + node count of the LIVE root graph (should be directed:True).
 if exist "graphify-out\.graphify_python" (
   set /p GPY2=<graphify-out\.graphify_python
-  "!GPY2!" -c "import json;d=json.load(open('graphify-out/graph.json',encoding='utf-8'));print('directed:',d.get('directed'),'  nodes:',len(d.get('nodes',[])))"
+  "!GPY2!" -c "import json;d=json.load(open('graphify-out/graph.json',encoding='utf-8'));print('directed:',d.get('directed'),'  nodes:',len(d.get('nodes',[])))" || set "RESULT=1"
 )
 echo.
 echo --- god nodes (top 5) ---
-"%GRAPHIFY%" god-nodes --top 5
+"%GRAPHIFY%" god-nodes --top 5 || set "RESULT=1"
 echo.
 echo --- sample query ---
 REM --context call: follow call edges; a question mentioning "modules" otherwise gets import context and may show only one node.
-"%GRAPHIFY%" query "What are the main modules and how do they connect?" --context call
+"%GRAPHIFY%" query "What are the main modules and how do they connect?" --context call || set "RESULT=1"
 
 popd
-endlocal
+endlocal & exit /b %RESULT%

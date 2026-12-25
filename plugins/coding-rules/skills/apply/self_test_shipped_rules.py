@@ -18,6 +18,7 @@ import self_test_javascript_runtime as javascript_runtime_test
 import self_test_windows_cli_helpers as windows_cli_helpers_test
 import self_test_session_auth as session_auth_test
 import self_test_python_cli_mcp as python_cli_mcp_test
+import self_test_graphify_update as graphify_update_test
 import re
 import tempfile
 
@@ -289,7 +290,6 @@ def self_test():
 
     test_rest_api_split()
     test_language_rules()
-
     server_rendered_test.self_test(shipped_root, shipped_versions)
     landing_page_content_test.self_test(shipped_root, shipped_versions)
     api_contract_test.self_test(shipped_root, shipped_versions)
@@ -297,3 +297,4 @@ def self_test():
     windows_cli_helpers_test.self_test(shipped_root, shipped_versions)
     session_auth_test.self_test(shipped_root, shipped_versions)
     python_cli_mcp_test.self_test(shipped_root)
+    graphify_update_test.self_test(shipped_root)
