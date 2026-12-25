@@ -7,7 +7,16 @@ Templated PHP tooling and setup kits:
 See [`fatal_error_log/README.md`](fatal_error_log/README.md) for the standalone early-fatal
 recorder, password-protected viewer, shipped test and project setup instructions.
 
+## Web framework library (Composer package)
+
+See [`WEB_FRAMEWORK.md`](WEB_FRAMEWORK.md) for packages that ship routes, templates and assets to
+child projects: child bootstrap, public assets and two PHPUnit runners that need no database. Do
+not use the mirror-based runners below for such a package.
+
 ## Fast test suite (any Slim + Cycle API)
+
+These runners are for an application tested against a local mirror of its live database;
+`run_tests.bat` also calls `tests.bat`.
 
 See [`FAST_TESTS.md`](FAST_TESTS.md). Copy `tools/tests.bat`, `tools/run_tests.bat`,
 `tools/run_integration_tests.bat` verbatim and `tools/get_live_db.bat` with its

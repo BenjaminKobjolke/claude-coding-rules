@@ -1,9 +1,12 @@
 # Version
-1
+2
 
 Increase this version number whenever this rule file changes.
 
 # SCSS/Sass Rules
+
+These rules are for projects that compile SCSS with Dart Sass. PHP projects that compile it with
+scssphp use `scss/SCSSPHP.md` instead of this file.
 
 See `COMMON_RULES.md` for rules that apply to all languages.
 See `project_type/FRONTEND.md` for rules that apply to all frontend SPA projects.

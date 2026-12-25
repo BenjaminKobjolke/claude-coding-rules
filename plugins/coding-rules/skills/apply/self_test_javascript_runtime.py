@@ -21,6 +21,10 @@ JAVASCRIPT_STACKS = (
         "# Browser Widget Rules (JavaScript, npm + webpack)",
     ),
     (
+        "javascript/BROWSER_SCRIPTS.md",
+        "# Browser Script Rules (No Bundler)",
+    ),
+    (
         "javascript/THUNDERBIRD_EXTENSION.md",
         "# JavaScript Rules (Thunderbird WebExtension)",
     ),

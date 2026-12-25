@@ -1,5 +1,5 @@
 # Version
-5
+6
 
 Increase this version number whenever this rule file changes.
 
@@ -8,6 +8,8 @@ Increase this version number whenever this rule file changes.
 Thunderbird add-ons use `javascript/THUNDERBIRD_EXTENSION.md` instead of this file.
 
 Browser widgets bundled with npm + webpack use `javascript/BROWSER_WIDGET.md` instead of this file.
+
+Scripts that browsers load directly, without a bundler, use `javascript/BROWSER_SCRIPTS.md` instead of this file.
 
 See `COMMON_RULES.md` for rules that apply to all languages.
 See `TYPESCRIPT_RULES.md` for the TypeScript type layer on top of these conventions.

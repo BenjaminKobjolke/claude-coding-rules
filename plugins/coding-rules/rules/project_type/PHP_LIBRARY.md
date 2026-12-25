@@ -1,5 +1,5 @@
 # Version
-1
+2
 
 Increase this version number whenever this rule file changes.
 
@@ -8,6 +8,10 @@ Increase this version number whenever this rule file changes.
 These rules apply to framework-free Composer packages with `"type": "library"`. Pair with
 `PHP_RULES.md` only. Never apply `php/APP.md` or `DESIGN_RULES.md` to a library.
 See `COMMON_RULES.md` for rules that apply to all languages.
+
+A package that ships web features to the projects that install it (front controller, routes,
+templates, styles or scripts) uses `project_type/PHP_WEB_FRAMEWORK.md` instead of this file, even
+though its Composer type is also `library`.
 
 ---
 

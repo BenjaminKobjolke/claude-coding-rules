@@ -1,5 +1,5 @@
 # Version
-19
+20
 
 Increase this version number whenever this rule file changes.
 
@@ -64,7 +64,34 @@ their existing addons, and ASGI services keep the web-service type.
 
 Framework-free Composer packages (`"type": "library"`), typically using Guzzle with PHPUnit unit
 tests and live-API integration tests. Pair with `PHP_RULES.md` alone; skip `php/APP.md` and
-`DESIGN_RULES.md`.
+`DESIGN_RULES.md`. A package that ships web features uses the next type instead.
+
+## PHP Web Framework Library — `project_type/PHP_WEB_FRAMEWORK.md`
+
+Composer packages that other projects install to build a web application, such as a dashboard
+framework. Covers shipped routes, templates and assets, child configuration and overrides, session
+login ownership, extension points, caller-owned logging and package tests.
+
+| Evidence in the project | Selection |
+| --- | --- |
+| `"type": "library"` without web features, for example an HTTP client | `PHP_RULES.md` + `project_type/PHP_LIBRARY.md` |
+| `"type": "library"` that ships a front controller, routes, templates or assets for child projects | `PHP_RULES.md` + `project_type/PHP_WEB_FRAMEWORK.md`, plus `DESIGN_RULES.md` when it has a UI (a headless package skips it) |
+| A deployed PHP application that renders pages, with or without such a framework | `PHP_RULES.md` + `php/APP.md` + `project_type/SERVER_RENDERED_FRONTEND.md` + `DESIGN_RULES.md` |
+| SCSS compiled by scssphp / by Dart Sass | `scss/SCSSPHP.md` / `SCSS_RULES.md` |
+| Scripts loaded directly / bundled with webpack | `javascript/BROWSER_SCRIPTS.md` / `javascript/BROWSER_WIDGET.md` |
+
+For a dashboard framework with Twig pages, scssphp styles and plain browser scripts, select exactly:
+
+`COMMON_RULES.md`, `IMPLEMENTATION_FLOW.md`, `PHP_RULES.md`,
+`project_type/PHP_WEB_FRAMEWORK.md`, `DESIGN_RULES.md`, `scss/SCSSPHP.md`, and
+`javascript/BROWSER_SCRIPTS.md`.
+
+Do not combine the framework type with `project_type/PHP_LIBRARY.md`, `php/APP.md`,
+`project_type/SERVER_RENDERED_FRONTEND.md`, `project_type/REST_API.md` or a REST auth variant. For
+these assets, skip `SCSS_RULES.md`, `JAVASCRIPT_RULES.md` and `javascript/BROWSER_WIDGET.md`.
+
+An existing PHP 8.4 constraint stays. graphify and MCP addons keep their separate opt-in. Setup
+recipes are in `php_setup_files/WEB_FRAMEWORK.md`, which is a guide and not a rule selection.
 
 ## Frontend SPA — `project_type/FRONTEND.md`
 
@@ -104,9 +131,11 @@ static and media assets, and deployment boundaries. For REST endpoints, use
 `project_type/REST_API.md`; for a browser-rendered SPA, use `project_type/FRONTEND.md`.
 
 Pair with `PHP_RULES.md` and `php/APP.md`. Add `DESIGN_RULES.md` because the project has a UI, and
-add the rules for asset languages and tools it uses, such as `SCSS_RULES.md` or
-`TYPESCRIPT_RULES.md`. Do not pair this type with the REST API or frontend SPA rules for the same
-server-rendered application.
+add the rules for asset languages and tools it uses, such as `SCSS_RULES.md` (`scss/SCSSPHP.md`
+when scssphp compiles the styles), `javascript/BROWSER_SCRIPTS.md` or `TYPESCRIPT_RULES.md`. Do not
+pair this type with the REST API or frontend SPA rules for the same server-rendered application.
+The reusable framework package such an application installs uses
+`project_type/PHP_WEB_FRAMEWORK.md`.
 
 ## Landing Page Content — `project_type/LANDING_PAGE_CONTENT.md`
 

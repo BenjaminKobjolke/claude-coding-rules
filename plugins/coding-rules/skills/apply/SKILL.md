@@ -27,11 +27,12 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/COMMON_RULES.md` and `${CLAUDE_PLUGIN_R
 ## Phase A — Determine applicable rule files
 
 - Always: `COMMON_RULES.md` and `IMPLEMENTATION_FLOW.md`
-- Language-specific rules: `PHP_RULES.md`, `PYTHON_RULES.md`, `CSHARP_RULES.md`, `CPP_RULES.md`, `RUST_RULES.md` (Rust Cargo projects with a `Cargo.toml` containing `[package]` or `[workspace]`, at the repository root or in a subfolder such as `src/`), `JAVASCRIPT_RULES.md` (Bun CLI apps; not Thunderbird add-ons or Obsidian plugins; browser widgets use `javascript/BROWSER_WIDGET.md`; also add `TYPESCRIPT_RULES.md` for TypeScript), `TYPESCRIPT_RULES.md` (any TypeScript project), `FLUTTER_RULES.md`, `KOTLIN_RULES.md` (Kotlin / native Android Gradle projects, app or library; setup files in `kotlin_setup_files/`), `SVELTE_RULES.md`, `SCSS_RULES.md`, `ARDUINO_RULES.md`, `AUTOHOTKEY_RULES.md`, `UNITY_CSHARP_RULES.md`, `WORDPRESS_RULES.md`
+- Language-specific rules: `PHP_RULES.md`, `PYTHON_RULES.md`, `CSHARP_RULES.md`, `CPP_RULES.md`, `RUST_RULES.md` (Rust Cargo projects with a `Cargo.toml` containing `[package]` or `[workspace]`, at the repository root or in a subfolder such as `src/`), `JAVASCRIPT_RULES.md` (Bun CLI apps; not Thunderbird add-ons or Obsidian plugins; browser widgets use `javascript/BROWSER_WIDGET.md`; scripts browsers load without a bundler use `javascript/BROWSER_SCRIPTS.md`; also add `TYPESCRIPT_RULES.md` for TypeScript), `TYPESCRIPT_RULES.md` (any TypeScript project), `FLUTTER_RULES.md`, `KOTLIN_RULES.md` (Kotlin / native Android Gradle projects, app or library; setup files in `kotlin_setup_files/`), `SVELTE_RULES.md`, `SCSS_RULES.md` (Dart Sass; SCSS that scssphp compiles uses `scss/SCSSPHP.md` instead, except in landing-page content repos), `ARDUINO_RULES.md`, `AUTOHOTKEY_RULES.md`, `UNITY_CSHARP_RULES.md`, `WORDPRESS_RULES.md`
 - Rust optional rules: add `rust/SLINT.md` when a workspace `Cargo.toml` depends on `slint`.
 - TypeScript optional rules: `typescript/PNPM_WORKSPACE.md` when `pnpm-workspace.yaml` exists (Node runtime and vitest); when applying it, skip `JAVASCRIPT_RULES.md`. Add `typescript/ELECTRON.md` when a `package.json` depends on `electron`. Add `typescript/OBSIDIAN_PLUGIN.md` when the root `manifest.json` has `minAppVersion` and a `package.json` depends on `obsidian`; pair it with `TYPESCRIPT_RULES.md`, skip `JAVASCRIPT_RULES.md`, and add `DESIGN_RULES.md` when the plugin has settings or views. An existing plugin that has the `JAVASCRIPT_RULES.md` block: move its project-only sections out, remove that block from `CODING_RULES.md` and its key from `coding-rules.json`, then re-run apply with the new selection.
 - WordPress optional rules: `wordpress/BROWSER_JAVASCRIPT.md` with `WORDPRESS_RULES.md` when the theme or plugin ships hand-written browser scripts (`.js` under `assets/js/` or enqueued via `wp_enqueue_script`); when applying it, skip `JAVASCRIPT_RULES.md`. Block-editor builds keep `WORDPRESS_THEMES.md` alongside. An existing project that has `JAVASCRIPT_RULES.md`: move its project-only sections out, remove that block from `CODING_RULES.md` and its key from `coding-rules.json`, then re-run apply with the new selection.
 - JavaScript browser widgets: `javascript/BROWSER_WIDGET.md` when a `package.json` (at the root or in a widget subfolder) lists `webpack` and the project ships a browser bundle instead of a `bin`/Bun CLI; apply it instead of `JAVASCRIPT_RULES.md`, with `DESIGN_RULES.md`. An existing project that has `JAVASCRIPT_RULES.md`: move its project-only sections out, remove that block from `CODING_RULES.md` and its key from `coding-rules.json`, then re-run apply with the new selection.
+- Browser scripts without a bundler: `javascript/BROWSER_SCRIPTS.md` when a PHP web framework package or server-rendered app ships hand-written `.js` files that browsers load directly; apply it instead of `JAVASCRIPT_RULES.md`. WordPress projects keep `wordpress/BROWSER_JAVASCRIPT.md`. An existing project that has `JAVASCRIPT_RULES.md` or `SCSS_RULES.md` for such assets: follow the migration in "PHP web framework library selection" below.
 - JavaScript optional rules: `javascript/THUNDERBIRD_EXTENSION.md` when `manifest.json` has `browser_specific_settings.gecko` and the add-on targets Thunderbird (`messenger.*` calls, Thunderbird-only permissions such as `messagesRead`/`accountsRead`, or `experiment_apis` using Thunderbird modules). When applying it, skip `JAVASCRIPT_RULES.md`. An existing add-on that already has the `JAVASCRIPT_RULES.md` block: move its project-only sections out, remove that block from `CODING_RULES.md` and its key from `coding-rules.json`, then re-run apply with the new selection.
 - Python optional rules: `python/WEB_TEMPLATES.md` for Jinja2 or Flask web templates;
   `python/GUI.md` for PySide6 desktop apps; `python/TKINTER.md` for tkinter desktop apps (the code imports `tkinter`), instead of `python/GUI.md`; `python/LOCALIZATION.md` for translated
@@ -49,7 +50,7 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/COMMON_RULES.md` and `${CLAUDE_PLUGIN_R
   (`System.Windows.Forms` / `<UseWindowsForms>` in the `.csproj`); skip it for console
   tools, services and libraries. An existing C# project crossing the v2 split keeps it
   automatically via `split_kept`.
-- PHP optional rules: `php/APP.md` for PHP web apps and APIs (`public/index.php`, Slim, Twig, Cycle ORM). For server-rendered PHP/Twig web apps, select `project_type/SERVER_RENDERED_FRONTEND.md` when PHP routes requests and renders the pages; this applies whether page data comes from a local database, a separate API, or both. Pair it with `PHP_RULES.md`, `php/APP.md`, `DESIGN_RULES.md`, and only the asset-language rules the project uses (for example `SCSS_RULES.md` or `TYPESCRIPT_RULES.md`). Do not select `project_type/REST_API.md` for the server-rendered app; that type is for a project whose primary product is a REST API. Do not select `project_type/FRONTEND.md` for PHP-rendered pages; it is for browser-rendered SPAs. Composer packages with `"type": "library"` get `PHP_RULES.md` + `project_type/PHP_LIBRARY.md` and skip `php/APP.md`. An existing PHP project crossing the v5 split keeps `php/APP.md` automatically via `split_kept`.
+- PHP optional rules: `php/APP.md` for PHP web apps and APIs (`public/index.php`, Slim, Twig, Cycle ORM). For server-rendered PHP/Twig web apps, select `project_type/SERVER_RENDERED_FRONTEND.md` when PHP routes requests and renders the pages; this applies whether page data comes from a local database, a separate API, or both. Pair it with `PHP_RULES.md`, `php/APP.md`, `DESIGN_RULES.md`, and only the asset-language rules the project uses (for example `SCSS_RULES.md` or `TYPESCRIPT_RULES.md`). Do not select `project_type/REST_API.md` for the server-rendered app; that type is for a project whose primary product is a REST API. Do not select `project_type/FRONTEND.md` for PHP-rendered pages; it is for browser-rendered SPAs. Framework-free Composer packages with `"type": "library"`, such as HTTP clients, get `PHP_RULES.md` + `project_type/PHP_LIBRARY.md` and skip `php/APP.md`. A library that ships web features to the projects that install it (front controller, routes, templates, assets) gets `project_type/PHP_WEB_FRAMEWORK.md` instead; see "PHP web framework library selection" below. Never decide by `"type": "library"` alone. A project's own supported PHP constraint wins over the PHP 8.5 default; applying rules never raises it. An existing PHP project crossing the v5 split keeps `php/APP.md` automatically via `split_kept`.
 - Landing-page content repo: root `config.php` plus `{site}/templates/index.twig`, no `composer.json`, and a README or parent `.gitmodules` identifying it as the framework's `sites/` content, gets `project_type/LANDING_PAGE_CONTENT.md` with `COMMON_RULES.md` and `DESIGN_RULES.md`; add `SCSS_RULES.md` only when `{site}/scss/` exists. Skip `PHP_RULES.md` and `php/APP.md`. Existing PHP blocks are kept: remove those blocks from `CODING_RULES.md` and their manifest keys from `coding-rules.json`, then re-run apply with the new selection.
 - API contract repo: root `*.json` contract files plus a `README.md` naming the producer and consumers, with no language manifest (`composer.json`, `pyproject.toml`, `pubspec.yaml`, or `package.json`), gets `project_type/API_CONTRACT.md` with `COMMON_RULES.md` only; skip language rules.
 - Windows command-line helper collection: a folder meant for `PATH` whose own code is mostly
@@ -73,7 +74,8 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/COMMON_RULES.md` and `${CLAUDE_PLUGIN_R
   `API_KEY_AUTH.md`). Ask when the code shows none or more than one.
 - Project-type rules: see `PROJECT_TYPES.md` for the overview, files in `project_type/`
 - Supplemental rules: `DESIGN_RULES.md` — include when the project has a user interface
-  (desktop, web, mobile, TUI); skip it for libraries, APIs, and headless tools
+  (desktop, web, mobile, TUI); skip it for libraries, APIs, and headless tools. A web framework
+  library that ships a UI gets it too; a headless framework library does not
 - Supplemental rules: `arduino/WEBSERVER.md` — include for Arduino projects whose sketch
   serves HTTP (`EthernetServer` / `WiFiServer` in the code); skip it otherwise
 - Optional addon rules in `implementation_flow_addons/` — include only after the user opts in.
@@ -104,6 +106,45 @@ guide `graphify_setup_files/SETUP.md` is read when wiring graphify up, not passe
 For a packaged CLI with no MCP server, use the same selection without
 `implementation_flow_addons/mcp_server_python.md`. Keep PHP, Rust, and ASGI services on their
 existing MCP and service rules; this Python addon covers only Python SDK FastMCP over stdio.
+
+### PHP web framework library selection
+
+For a Composer package that child projects install as their dashboard, with Twig pages, scssphp
+styles and plain browser scripts (for example `xida/dashboard`), select exactly:
+
+`COMMON_RULES.md`, `IMPLEMENTATION_FLOW.md`, `PHP_RULES.md`,
+`project_type/PHP_WEB_FRAMEWORK.md`, `DESIGN_RULES.md`, `scss/SCSSPHP.md`, and
+`javascript/BROWSER_SCRIPTS.md`.
+
+Do not combine the framework type with `project_type/PHP_LIBRARY.md`, `php/APP.md`,
+`project_type/SERVER_RENDERED_FRONTEND.md`, `project_type/REST_API.md` or a REST auth variant. For
+these assets, skip `SCSS_RULES.md`, `JAVASCRIPT_RULES.md` and `javascript/BROWSER_WIDGET.md`.
+
+Drop the asset files the package has no assets for, and `DESIGN_RULES.md` when it is headless. A
+requested or existing PHP 8.4 minimum stays, and so do the package's login, compiler and script
+loading. The two graphify files keep their own opt-in, and an MCP addon needs an actual server and
+consent. Read `php_setup_files/WEB_FRAMEWORK.md` for setup; never pass it to `--rules`.
+
+Neighbouring projects: a Guzzle API client package gets `PHP_RULES.md` and
+`project_type/PHP_LIBRARY.md`. A deployed Twig application gets `PHP_RULES.md`, `php/APP.md`,
+`project_type/SERVER_RENDERED_FRONTEND.md` and `DESIGN_RULES.md`, with `SCSS_RULES.md` for Dart
+Sass or `scss/SCSSPHP.md` for scssphp. Bundled browser widgets keep `javascript/BROWSER_WIDGET.md`.
+
+An existing install that has conflicting blocks keeps them until they are removed, because
+`--rules` only adds and updates. To switch:
+
+1. When the installed `PHP_RULES.md` block is older than version 5, run `apply.py` once with the new
+   selection first. It crosses the PHP split and may add `php/APP.md`, reported in `split_kept`.
+2. Move project notes, compatibility notes and project-only parts of tailored blocks into a
+   top-level section (`# Project Notes`) after the last managed block.
+3. Delete each superseded managed block from `CODING_RULES.md` and its key from
+   `coding-rules.json`, including a `php/APP.md` that step 1 added.
+4. Run `apply.py` with the new selection and `--delegation keep`. Check that `split_kept` is empty
+   and that no removed key is back in the manifest.
+
+Keep copied tools, delegation markers and the graphify files as they are.
+
+### Existing manifest
 
 If `<project>/coding-rules.json` already exists, read it: its `rules` map is the
 project's declared selection (keys are paths relative to `rules/`, e.g. `PYTHON_RULES.md`,
@@ -292,7 +333,8 @@ A project applied before the split has the flow inlined in `CODING_RULES.md`. Mo
   language against the project's actual runtime. For a tailored `JAVASCRIPT_RULES.md`
   block, a WordPress theme/plugin with hand-written browser scripts uses
   `wordpress/BROWSER_JAVASCRIPT.md` with `WORDPRESS_RULES.md`; a webpack browser
-  widget uses `javascript/BROWSER_WIDGET.md` with `DESIGN_RULES.md`; a Thunderbird
+  widget uses `javascript/BROWSER_WIDGET.md` with `DESIGN_RULES.md`; browser scripts
+  loaded without a bundler use `javascript/BROWSER_SCRIPTS.md`; a Thunderbird
   add-on uses `javascript/THUNDERBIRD_EXTENSION.md`; a TypeScript Obsidian plugin
   uses `typescript/OBSIDIAN_PLUGIN.md`, and its tailored `TYPESCRIPT_RULES.md`
   block returns to the standard block once the runtime file covers what was tailored.

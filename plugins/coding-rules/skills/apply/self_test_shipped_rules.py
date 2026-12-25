@@ -1,9 +1,7 @@
 """Self-tests for shipped rule splits and content."""
 
-from apply import check_versions
-from apply import run
-from apply_constants import RULES_FILE
-from apply_constants import SPLITS
+from apply import check_versions, run
+from apply_constants import RULES_FILE, SPLITS
 from file_io import load_json
 from file_io import read_text
 from file_io import save_json
@@ -19,6 +17,7 @@ import self_test_windows_cli_helpers as windows_cli_helpers_test
 import self_test_session_auth as session_auth_test
 import self_test_python_cli_mcp as python_cli_mcp_test
 import self_test_graphify_update as graphify_update_test
+import self_test_php_web_framework as php_web_framework_test
 import re
 import tempfile
 
@@ -298,3 +297,4 @@ def self_test():
     session_auth_test.self_test(shipped_root, shipped_versions)
     python_cli_mcp_test.self_test(shipped_root)
     graphify_update_test.self_test(shipped_root)
+    php_web_framework_test.self_test(shipped_root)

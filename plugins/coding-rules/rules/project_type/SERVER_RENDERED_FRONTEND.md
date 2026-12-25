@@ -1,5 +1,5 @@
 # Version
-3
+4
 
 Increase this version number whenever this rule file changes.
 
@@ -14,7 +14,12 @@ and media assets, and deployment boundaries.
 
 Pair with `COMMON_RULES.md`, `PHP_RULES.md`, and `php/APP.md`. Add `DESIGN_RULES.md` for its user
 interface and add rules for asset languages or build tools the project actually uses, such as
-`SCSS_RULES.md` or `TYPESCRIPT_RULES.md`.
+`SCSS_RULES.md` or `TYPESCRIPT_RULES.md`. Use `scss/SCSSPHP.md` instead of `SCSS_RULES.md` when
+scssphp compiles the styles, and `javascript/BROWSER_SCRIPTS.md` for scripts loaded without a
+bundler. The build and generated-bundle rules below apply only when the project has a build step.
+
+This type is for the application that is deployed, including one built on a dashboard framework.
+The reusable Composer package itself uses `project_type/PHP_WEB_FRAMEWORK.md`.
 
 ---
 

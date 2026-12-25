@@ -7,7 +7,7 @@ from file_io import read_text
 
 def self_test(shipped_root, shipped_versions):
     server_rendered_path = "project_type/SERVER_RENDERED_FRONTEND.md"
-    assert shipped_versions.get(server_rendered_path) == 3
+    assert shipped_versions.get(server_rendered_path) == 4
     server_rendered = read_text(shipped_root / "rules" / server_rendered_path)
     assert all(term in server_rendered for term in (
         "server-side routing", "route names", "Twig", "template rendering",
