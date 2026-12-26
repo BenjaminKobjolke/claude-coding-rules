@@ -1,5 +1,5 @@
 # Version
-2
+3
 
 Increase this version number whenever this rule file changes.
 
@@ -28,7 +28,8 @@ Ask the user whether to opt into graphify before following these setup steps.
    opens `/hooks` once or restarts the session.
    (Non-Windows hosts are unaffected — skip this step.)
 3. **Build the first graph — scoped and directed.** Point it at the folder that holds the
-   source code, NOT the repo root:
+   source code. Prefer code directories, and see "Code mixed with skill documentation" below
+   for filtering a root that also contains non-code files:
    ```
    /graphify <code-dir> --directed        # e.g. src/  app/  lib/  internal/
    ```
@@ -59,8 +60,8 @@ Ask the user whether to opt into graphify before following these setup steps.
      any exist, add a `.graphifyignore` there first (see "In-tree vendored code" in `implementation_flow_addons/graphify.md`).
 4. **Relocate the installer section.** Remove the generic graphify section the installer
    wrote into `CLAUDE.md`. Run `/coding-rules:apply` to copy both graphify
-   rule files, then pin the real code dir explicitly in `CLAUDE.md` (for example,
-   `This project's code directory is lib/`). See
+   rule files, then pin every scan root explicitly in `CLAUDE.md` (for example,
+   `This project's code directory is lib/`). Keep this setup guide out of `--rules`. See
    `implementation_flow_addons/graphify.md` for the usage rules.
 5. **gitignore the output** — build artifacts + cache, never committed:
    ```
@@ -72,3 +73,55 @@ Ask the user whether to opt into graphify before following these setup steps.
    code dir. It runs the no-AI live-graph refresh (see "Refreshing after a code change" in
    `IMPLEMENTATION_FLOW.md`)
    and then smoke-tests the root graph (`god-nodes` + a sample `query`). See "Manual refresh bat" in `implementation_flow_addons/graphify.md`.
+
+## Code mixed with skill documentation
+
+If helper code lives among skill instructions, scope the directed build to every first-party
+code directory. Name hidden skill paths explicitly, for example
+`/graphify .claude/skills/graphic-run tools/media --directed` when both directories hold
+Python helpers. Include sibling modules alongside entry scripts and shared modules in other
+roots. A flat layout may require a filtered broader root. In that case filter the broader
+root before the first build and keep the same filter during refresh.
+
+Put a `.graphifyignore` at each scan root mixed with non-code files. One filter for a
+Python-only scan uses gitignore syntax to allow code and exclude known non-source trees:
+
+```gitignore
+# Traverse directories and include Python code.
+*
+!*/
+!*.py
+
+# Exclude third-party code and non-source trees even when they contain Python.
+.git/
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+vendor/
+assets/
+generated/
+graphify-out/
+```
+
+Adjust the filter to the actual names and code extensions in scope. Keep Markdown,
+configuration, media, generated files, environments, caches, vendored code and graph artifacts
+out of the scan. Preserve code-bearing `.claude/`, `skills/` and `tools/` ancestors. Confirm
+the graph contains the expected helpers and sibling modules.
+
+Record all scan roots in `CLAUDE.md` and keep the live directed graph in the project root's
+`graphify-out/graph.json`. For one root, set `CODE_DIR` in the refresh helper. For a merged
+graph, adapt that helper to run one update per documented root before the smoke test. Use
+an absolute path for each root and the same absolute `GRAPHIFY_OUT` for every update. From
+the project root in Bash, for example:
+
+```bash
+export GRAPHIFY_OUT="$PWD/graphify-out"
+graphify update "$PWD/.claude/skills/graphic-run"
+graphify update "$PWD/tools/media"
+```
+
+Retain the helper's failure reporting and confirm the root graph stays directed and includes
+nodes from every scan root. See "Refreshing after a code change" in
+`implementation_flow_addons/graphify_flow.md` for the multi-path procedure.

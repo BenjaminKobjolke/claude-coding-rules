@@ -19,12 +19,19 @@ Then audit the actual project code against those rules. Do NOT auto-fix — repo
 Run these quick structural checks first:
 
 - **README.md exists** — check root directory
-- **Test runner scripts exist and show progress** — check for `tools/run_tests.bat` and
-  `tools/run_integration_tests.bat`, then inspect both and any runners they delegate to for output
+- **Test runner scripts exist and show progress** — where the installed rules require the
+  common batch runners, check for `tools/run_tests.bat` and `tools/run_integration_tests.bat`.
+  Inspect both and any runners they delegate to for output
   delayed until completion, suppressed progress, or long stages without updates. Report static
   evidence with file and line references. If the 60-second update interval cannot be determined
   statically, record that limitation rather than claiming it passes; do not run tests just to time
   them.
+- **Docs and skills scope** — when `project_type/DOCS_AND_SKILLS.md` is installed, check
+  prose links, paths and examples. For substantive standalone helpers, check focused unit
+  and isolated integration coverage and the documented invocation for those tests. Accept
+  the isolated command as the runner. Standalone helpers are exempt from application package
+  and launch/install/update script requirements. Apply runner and scaffolding checks to
+  separately packaged subprojects where their own rules require them.
 - **Maximum file length** — find source files exceeding 300 lines (exclude: generated files, config files, test files with many similar cases)
 - **No committed secrets** — look for `.env` files with real values, hardcoded API keys, passwords, or tokens in source files
 
@@ -41,6 +48,10 @@ Search for the same raw string literal appearing in 3+ different files. These sh
 ### Error Handling & Logging
 - Look for raw output statements (`print`, `console.log`, `echo`, `Console.WriteLine`) used outside of test files — should use structured logging
 - Look for scattered try/catch blocks that don't delegate to a centralized error handler
+- Where `python/STANDALONE_SCRIPTS.md` applies, check that stdout or the documented file
+  carries results, stderr carries diagnostics and failures exit nonzero. The script's
+  entry-point error handling and stderr diagnostics satisfy the scoped exception to the
+  application logger and handler requirements.
 
 ### No God Classes
 Flag classes that show warning signs:

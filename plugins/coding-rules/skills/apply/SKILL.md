@@ -46,6 +46,9 @@ Always read `${CLAUDE_PLUGIN_ROOT}/rules/COMMON_RULES.md` and `${CLAUDE_PLUGIN_R
   commands such as `argparse` also gets `project_type/PYTHON_CLI.md`, paired with
   `PYTHON_RULES.md`. Keep the existing parser. Do not select the CLI type for standalone helper
   scripts without a package manifest; those follow the applicable helper rules.
+- Docs and skills repositories: when the primary product is Markdown guidance or agent
+  skills, use `project_type/DOCS_AND_SKILLS.md`. A standalone Python helper uses
+  `python/STANDALONE_SCRIPTS.md` in place of `PYTHON_RULES.md`. See the exact selection below.
 - C# optional rules: `csharp/WINFORMS.md` for Windows Forms desktop apps
   (`System.Windows.Forms` / `<UseWindowsForms>` in the `.csproj`); skip it for console
   tools, services and libraries. An existing C# project crossing the v2 split keeps it
@@ -106,6 +109,26 @@ guide `graphify_setup_files/SETUP.md` is read when wiring graphify up, not passe
 For a packaged CLI with no MCP server, use the same selection without
 `implementation_flow_addons/mcp_server_python.md`. Keep PHP, Rust, and ASGI services on their
 existing MCP and service rules; this Python addon covers only Python SDK FastMCP over stdio.
+
+### Docs and skills selection
+
+For documentation and agent skills with standalone Python helpers, select exactly:
+
+`COMMON_RULES.md`, `IMPLEMENTATION_FLOW.md`, `project_type/DOCS_AND_SKILLS.md`, and
+`python/STANDALONE_SCRIPTS.md`.
+
+Omit `python/STANDALONE_SCRIPTS.md` when there are no Python helpers. It replaces
+`PYTHON_RULES.md` for standalone helpers. Keep their invocation, sibling imports and inline
+uv metadata, including the supported Python range. A helper alone does not select
+`project_type/PYTHON_CLI.md`, `project_type/PYTHON_WEB_SERVICE.md` or
+`project_type/WINDOWS_CLI_HELPERS.md`. Independently packaged subprojects keep their own rules.
+Using an external connector does not select a local MCP server addon or `DESIGN_RULES.md`.
+Graphify keeps its separate opt-in.
+
+Read `python_setup_files/STANDALONE_SCRIPTS.md` for setup and migration from common-only
+or common-plus-Python installations. Keep the guide out of `--rules`. Preserve project
+notes, remove any superseded application blocks and manifest keys, and reapply with
+`--delegation keep`.
 
 ### PHP web framework library selection
 
@@ -246,13 +269,15 @@ Gotchas seen in practice:
   `# Version` block. If they disagree (seen: `FLUTTER_RULES.md` block 7,
   versions.json 6), the manifest records the stale number — report it.
 
-- graphify on a project whose code sits in the repo root (no `src/`/`lib/`, e.g. a
-  flat PHP tool: `scanner.php` + `modules/`): there is no pure-code dir to scope to.
-  Use `.` as the code dir and add a root `.graphifyignore` excluding every non-code
-  file (`*.md`, `*.json`, `LICENSE`, `tools/`, `.claude/`, `claude-plans/`,
-  `graphify-out/`) — the build then stays AST-only. Set `CODE_DIR=.` in
-  `tools/graphify_update.bat` and pin `.` in `CLAUDE.md`. For a Windows helper collection,
-  also exclude vendored binaries and bundle folders.
+- graphify on a project with code mixed with prose: prefer the actual helper directories
+  such as `.claude/skills/graphic-run/` and `tools/media/`. Follow
+  `graphify_setup_files/SETUP.md` for a directed multi-root build and its refresh. When the
+  layout requires a broader root (for example a flat PHP tool with `scanner.php` and
+  `modules/`), use `.` with a root `.graphifyignore` that limits the scan to first-party
+  code. Preserve code-bearing `.claude/`, `skills/` and `tools/` ancestors. Set
+  `CODE_DIR=.` in `tools/graphify_update.bat` and pin `.` in `CLAUDE.md` for this
+  single-root layout. Exclude vendored binaries and bundle folders in Windows helper
+  collections.
 
 If no interpreter works, skip this fast path and use the fallback below
 instead — tell the user: "No Python interpreter found (`python3`/`python`/`py`
@@ -542,3 +567,6 @@ with the same stack.
 ## Setup file templates
 
 Rule files may reference `*_setup_files/` folders (batch scripts, config templates). Those ship with this plugin too, under `${CLAUDE_PLUGIN_ROOT}/rules/<language>_setup_files/`. Copy templates from there into the project when a rule calls for them.
+
+For standalone Python helpers, use the isolated recipes and migration in
+`python_setup_files/STANDALONE_SCRIPTS.md`. Skip copying packaged Python setup templates.

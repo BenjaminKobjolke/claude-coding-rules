@@ -2,9 +2,7 @@
 
 from apply import check_versions, run
 from apply_constants import RULES_FILE, SPLITS
-from file_io import load_json
-from file_io import read_text
-from file_io import save_json
+from file_io import load_json, read_text, save_json
 from pathlib import Path
 from rule_migration import project_uses
 from self_test_language_rules import self_test as test_language_rules
@@ -18,6 +16,7 @@ import self_test_session_auth as session_auth_test
 import self_test_python_cli_mcp as python_cli_mcp_test
 import self_test_graphify_update as graphify_update_test
 import self_test_php_web_framework as php_web_framework_test
+import self_test_docs_and_skills as docs_and_skills_test
 import re
 import tempfile
 
@@ -225,9 +224,7 @@ def self_test():
             assert not plain_phpunit, (
                 f"{rel} runs PHPUnit without --debug: {plain_phpunit}"
             )
-    for rel in SPLITS["PYTHON_RULES.md"][1]:
-        assert rel in shipped_versions and (shipped_root / "rules" / rel).exists(), rel
-    for rel in SPLITS["FLUTTER_RULES.md"][1]:
+    for rel in (*SPLITS["PYTHON_RULES.md"][1], *SPLITS["FLUTTER_RULES.md"][1]):
         assert rel in shipped_versions and (shipped_root / "rules" / rel).exists(), rel
     flutter_base = read_text(shipped_root / "rules" / "FLUTTER_RULES.md")
     assert all(term not in flutter_base for term in (
@@ -298,3 +295,4 @@ def self_test():
     python_cli_mcp_test.self_test(shipped_root)
     graphify_update_test.self_test(shipped_root)
     php_web_framework_test.self_test(shipped_root)
+    docs_and_skills_test.self_test(shipped_root)

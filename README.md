@@ -3,7 +3,7 @@
 Versioned coding rules for Claude Code, packaged as an installable plugin.
 
 Languages: PHP, Python, JavaScript/TypeScript (Bun CLI, pnpm workspaces, webpack browser widgets and unbundled browser scripts), C#, C++, Rust, Flutter/Dart, Svelte, SCSS (Dart Sass and scssphp), Arduino, AutoHotkey, Unity C#, Electron, WordPress (PHP and browser JavaScript).
-Project types: REST API, Frontend SPA, Server-rendered PHP frontend, PHP web framework library ([setup guide](plugins/coding-rules/rules/php_setup_files/WEB_FRAMEWORK.md)), Landing-page content repo, API contract repo, Windows command-line helper collection. Plus common rules that apply to every language.
+Project types: REST API, Frontend SPA, Server-rendered PHP frontend, PHP web framework library ([setup guide](plugins/coding-rules/rules/php_setup_files/WEB_FRAMEWORK.md)), Landing-page content repo, API contract repo, Windows command-line helper collection, and docs and agent skills repositories ([standalone Python helper setup guide](plugins/coding-rules/rules/python_setup_files/STANDALONE_SCRIPTS.md)). Plus common rules that apply to every language.
 
 ## Install
 

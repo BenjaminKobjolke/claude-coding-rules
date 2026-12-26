@@ -1,5 +1,5 @@
 # Version
-20
+21
 
 Increase this version number whenever this rule file changes.
 
@@ -59,6 +59,24 @@ Add `implementation_flow_addons/graphify.md` and
 `implementation_flow_addons/graphify_flow.md` only under graphify's separate opt-in. The Python
 MCP addon is scoped to the Python MCP SDK's FastMCP stdio transport; PHP and Rust servers keep
 their existing addons, and ASGI services keep the web-service type.
+
+## Docs and Skills — `project_type/DOCS_AND_SKILLS.md`
+
+Repositories of Markdown guidance or agent skills may include small helper scripts that
+the skills invoke directly. For standalone Python helpers, select exactly:
+
+`COMMON_RULES.md`, `IMPLEMENTATION_FLOW.md`, `project_type/DOCS_AND_SKILLS.md`, and
+`python/STANDALONE_SCRIPTS.md`.
+
+Omit `python/STANDALONE_SCRIPTS.md` when there are no Python helpers. It replaces
+`PYTHON_RULES.md` for standalone helpers. Standalone scripts keep their inline uv metadata,
+runtime bounds, invocation and sibling imports. Packaged CLI, web service and Windows
+PATH-helper rules require a matching project. An independently packaged subproject keeps
+its own rules. A skill calling an external connector does not select MCP server or UI rules.
+Graphify keeps its separate opt-in and includes first-party helper code in skill directories.
+
+See `python_setup_files/STANDALONE_SCRIPTS.md` for setup and migration from common-only
+or common-plus-Python rules. Keep the guide out of `--rules`.
 
 ## PHP Library — `project_type/PHP_LIBRARY.md`
 
