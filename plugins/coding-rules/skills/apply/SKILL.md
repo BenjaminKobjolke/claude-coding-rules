@@ -265,6 +265,8 @@ Gotchas seen in practice:
   blockers on a fresh project: the auto-generated plan filename not matching the
   plan's topic, and `graphify-out/graph.json` not existing yet. Say both up front
   in the prompt file for greenfield projects.
+- Adjusting a copied `.bat` template with Git Bash `sed -i` silently converts it from CRLF to
+  LF. Run `unix2dos` on the file afterwards and check it with `file`.
 - The manifest version comes from `rules/versions.json`, not the rule file's own
   `# Version` block. If they disagree (seen: `FLUTTER_RULES.md` block 7,
   versions.json 6), the manifest records the stale number — report it.
