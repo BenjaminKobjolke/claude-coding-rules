@@ -1,5 +1,5 @@
 # Version
-1
+2
 
 Increase this version number whenever this rule file changes.
 
@@ -140,3 +140,65 @@ Copy the bundled files from `kotlin_setup_files/`:
 - `tools/run_analysis.bat` runs `lintKotlin lintDebug --console=plain`; `lintKotlin` requires the kotlinter plugin above.
 
 When a project already has a working root `run-gradle.bat`, keep it and add only the missing helper and runner files.
+
+### Optional Gradle task timing
+
+Copy the plugin's [`kotlin_setup_files/tools/task_timing.gradle`](kotlin_setup_files/tools/task_timing.gradle)
+to `gradle/task_timing.gradle` relative to the consumer's Gradle root. Add this
+block once in the root `build.gradle.kts`, after any build directory configuration:
+
+```kotlin
+if (providers.environmentVariable("TICKETS_GRADLE_TASK_TIMING").orNull == "1") {
+    apply(from = "gradle/task_timing.gradle")
+}
+```
+
+In Windows Command Prompt at the Gradle root, use the existing `run-gradle.bat`
+with your usual tasks. For example, an Android project can run `assembleDebug`.
+The child shell scopes the flag to the command and restores the previous value
+on exit.
+
+```bat
+rem Build with task timing
+cmd /d /c "set TICKETS_GRADLE_TASK_TIMING=1&& call run-gradle.bat assembleDebug"
+rem Build with timing off
+cmd /d /c "set TICKETS_GRADLE_TASK_TIMING=&& call run-gradle.bat assembleDebug"
+```
+
+Timing is off unless the flag is exactly `1`. After the command, read
+`build/diagnostics/gradle-task-timing.txt`. A custom root build directory moves
+the report to `diagnostics/gradle-task-timing.txt` under that directory.
+Each report replaces the previous one. Move or remove the previous report
+before a timed build so it cannot be mistaken for a fresh result if Gradle
+fails before observing any tasks or writing the report. Report-write warnings
+leave Gradle's exit status intact.
+
+### Reading the Gradle task timing report
+
+The UTF-8 report is limited to 65,536 bytes and shows up to 20 main-build task
+rows, sorted by descending duration with task path as the tie-breaker.
+Control characters are replaced with spaces and printed paths are capped
+at 512 characters. The totals cover every observed main-build task, including
+those omitted from the top list.
+
+| Outcome | Meaning |
+| --- | --- |
+| `EXECUTED` | Gradle ran the task successfully. This alone cannot establish a cache miss. |
+| `UP_TO_DATE` | Gradle kept the existing local outputs. |
+| `FROM_CACHE` | Gradle restored the outputs from a build cache. |
+| `NO_SOURCE` | Gradle skipped the task because it had no source inputs. |
+| `SKIPPED` | Gradle skipped the task for another reason. |
+| `FAILED` | The task failed. The report can still include the events seen so far. |
+| `UNKNOWN` | Gradle returned an outcome the collector does not recognize. |
+
+The task event window runs from the first observed start to the last observed
+finish. Task durations can overlap, so adding them cannot establish build wall
+time or the critical path. Configuration, dependency downloads, artifact
+transforms, and included-build tasks have no rows. The first timed run can
+also include collector startup and script compilation overhead.
+
+The Tickets App debug builds using Gradle 9.3.1 took 25.072 seconds initially
+and 8.067 seconds on replay, with zero cache restores in both builds.
+Fixture tests cover `FROM_CACHE` reporting. Most of the measured difference
+fell outside the observed task window, and the earlier slowdown remains
+unexplained.

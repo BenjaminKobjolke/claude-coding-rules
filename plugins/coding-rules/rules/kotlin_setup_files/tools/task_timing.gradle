@@ -1,0 +1,138 @@
+// Observe task results without adding actions or changing task inputs.
+import javax.inject.Inject
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.logging.Logging
+import org.gradle.api.provider.SetProperty
+import org.gradle.api.services.BuildService
+import org.gradle.api.services.BuildServiceParameters
+import org.gradle.build.event.BuildEventsListenerRegistry
+import org.gradle.tooling.events.FinishEvent
+import org.gradle.tooling.events.OperationCompletionListener
+import org.gradle.tooling.events.task.TaskFailureResult
+import org.gradle.tooling.events.task.TaskFinishEvent
+import org.gradle.tooling.events.task.TaskOperationResult
+import org.gradle.tooling.events.task.TaskSkippedResult
+import org.gradle.tooling.events.task.TaskSuccessResult
+import org.gradle.util.GradleVersion
+
+enum TimingOutcome {
+    FROM_CACHE, UP_TO_DATE, EXECUTED, NO_SOURCE, SKIPPED, FAILED, UNKNOWN
+}
+
+@groovy.transform.Immutable
+class TimingRow {
+    String taskPath
+    long durationMillis
+    TimingOutcome outcome
+}
+
+abstract class TaskTimingCollector implements BuildService<TaskTimingCollector.Parameters>,
+        OperationCompletionListener, AutoCloseable {
+    static final int TOP_COUNT = 20
+    static final int PATH_LIMIT = 512
+    static final int BYTE_LIMIT = 65536
+    interface Parameters extends BuildServiceParameters {
+        RegularFileProperty getReportFile()
+        SetProperty<String> getProjectPaths()
+    }
+    private final List<TimingRow> longest = []
+    private final Map<TimingOutcome, Long> counts = new EnumMap<>(TimingOutcome.class)
+    private long firstStart = Long.MAX_VALUE
+    private long lastEnd = 0L
+
+    private static TimingOutcome outcome(TaskOperationResult result) {
+        if (result instanceof TaskFailureResult) return TimingOutcome.FAILED
+        if (result instanceof TaskSkippedResult) {
+            return result.getSkipMessage() == 'NO-SOURCE' ?
+                TimingOutcome.NO_SOURCE : TimingOutcome.SKIPPED
+        }
+        if (result instanceof TaskSuccessResult) {
+            if (result.isFromCache()) return TimingOutcome.FROM_CACHE
+            if (result.isUpToDate()) return TimingOutcome.UP_TO_DATE
+            return TimingOutcome.EXECUTED
+        }
+        return TimingOutcome.UNKNOWN
+    }
+
+    @Override
+    synchronized void onFinish(FinishEvent event) {
+        if (!(event instanceof TaskFinishEvent)) return
+        // Gradle uses build-tree paths here, so included builds also reach the listener.
+        String taskPath = event.getDescriptor().getTaskPath()
+        String projectPath = taskPath.substring(0, Math.max(1, taskPath.lastIndexOf(':')))
+        if (!parameters.projectPaths.get().contains(projectPath)) return
+
+        TaskOperationResult result = event.getResult()
+        TimingOutcome state = outcome(result)
+        counts.put(state, counts.getOrDefault(state, 0L) + 1L)
+        firstStart = Math.min(firstStart, result.getStartTime())
+        lastEnd = Math.max(lastEnd, result.getEndTime())
+        String path = taskPath.replaceAll('[\\p{Cntrl}]', ' ')
+        longest.add(new TimingRow(path,
+            Math.max(0L, result.getEndTime() - result.getStartTime()), state))
+        longest.sort { TimingRow a, TimingRow b ->
+            int durationOrder = Long.compare(b.durationMillis, a.durationMillis)
+            durationOrder != 0 ? durationOrder : a.taskPath.compareTo(b.taskPath)
+        }
+        if (longest.size() > TOP_COUNT) longest.remove(longest.size() - 1)
+    }
+
+    @Override
+    synchronized void close() {
+        try {
+            long total = counts.values().sum(0L) as long
+            List<String> outcomeCounts = []
+            for (TimingOutcome state : TimingOutcome.values()) {
+                outcomeCounts.add("${state.name()}=${counts.getOrDefault(state, 0L)}")
+            }
+            List<String> lines = [
+                "Gradle task timing (${GradleVersion.current().version})",
+                "Scope: main build task events; top ${TOP_COUNT} of ${total}",
+                "Task event window ms: ${total == 0 ? 0 : lastEnd - firstStart}",
+                'Durations may overlap; this is not total build time or a critical path.',
+                'EXECUTED does not prove a cache miss; FROM_CACHE and UP_TO_DATE are distinct.',
+                outcomeCounts.join(' '),
+                'duration_ms\toutcome\ttask_path'
+            ]
+            longest.each { TimingRow row ->
+                lines.add("${row.durationMillis}\t${row.outcome.name()}\t${row.taskPath.take(PATH_LIMIT)}")
+            }
+            byte[] data = (lines.join('\n') + '\n').getBytes('UTF-8')
+            if (data.length > BYTE_LIMIT) {
+                Logging.getLogger(TaskTimingCollector).warn('Task timing: report limit exceeded.')
+                return
+            }
+            File target = parameters.reportFile.get().asFile
+            target.parentFile.mkdirs()
+            target.bytes = data
+        } catch (IOException | RuntimeException ignored) {
+            Logging.getLogger(TaskTimingCollector).warn('Task timing: report could not be written.')
+        }
+    }
+}
+
+class TaskTimingPlugin implements Plugin<Project> {
+    private final BuildEventsListenerRegistry events
+
+    @Inject
+    TaskTimingPlugin(BuildEventsListenerRegistry events) {
+        this.events = events
+    }
+
+    @Override
+    void apply(Project project) {
+        if (project.providers.environmentVariable('TICKETS_GRADLE_TASK_TIMING').orNull != '1') return
+        def collector = project.gradle.sharedServices.registerIfAbsent(
+            'gradleTaskTiming', TaskTimingCollector
+        ) { spec ->
+            spec.parameters.reportFile.set(
+                project.layout.buildDirectory.file('diagnostics/gradle-task-timing.txt'))
+            spec.parameters.projectPaths.set(project.allprojects.collect { it.path })
+        }
+        events.onTaskCompletion(collector)
+    }
+}
+
+apply plugin: TaskTimingPlugin

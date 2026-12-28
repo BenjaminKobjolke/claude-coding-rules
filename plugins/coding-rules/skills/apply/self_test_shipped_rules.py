@@ -230,7 +230,7 @@ def self_test():
     assert all(term not in flutter_base for term in (
         "## Localization", "## 7) State Management (Cubit)",
         "## 8) HTTP Communication (Dio)", "## App Icons",
-        "## 6) Required Batch Files", "install.bat"))
+        "## 6) Required Batch Files", "install.bat", "TICKETS_GRADLE_TASK_TIMING"))
     assert all(term in flutter_base for term in (
         "## Mixins", "## Pin Android Dependencies", "## 5) Tests are mandatory",
         "--reporter expanded"))

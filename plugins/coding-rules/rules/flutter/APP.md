@@ -1,5 +1,5 @@
 # Version
-4
+5
 
 Increase this version number whenever this rule file changes.
 
@@ -417,6 +417,54 @@ Build debug APK:
 
 - Runs `fvm flutter build apk --debug`
 - Shows output location
+
+### Debug APK task timing
+
+For optional local timing, copy the plugin's
+[`kotlin_setup_files/tools/task_timing.gradle`](../kotlin_setup_files/tools/task_timing.gradle)
+to `android/gradle/task_timing.gradle`. Use the bundled
+`flutter_setup_files/tools/build_debug.bat` as `tools/build_debug.bat`.
+Add this block once in `android/build.gradle.kts`, after the root build directory
+is configured:
+
+```kotlin
+if (providers.environmentVariable("TICKETS_GRADLE_TASK_TIMING").orNull == "1") {
+    apply(from = "gradle/task_timing.gradle")
+}
+```
+
+In Windows Command Prompt at the Flutter project root, run either command.
+Each uses a child shell so the previous flag value is restored when the build ends.
+
+```bat
+rem Build with task timing
+cmd /d /c "set TICKETS_GRADLE_TASK_TIMING=1&& call tools\build_debug.bat"
+rem Build with timing off
+cmd /d /c "set TICKETS_GRADLE_TASK_TIMING=&& call tools\build_debug.bat"
+```
+
+Timing is off unless the flag is exactly `1`. The collector writes
+`diagnostics/gradle-task-timing.txt` under the root Gradle build directory,
+which Flutter normally places at `build/` in the Flutter project root. With a
+custom root build directory, update `TIMING_REPORT` in the wrapper to the
+corresponding location. With timing enabled the wrapper clears the previous
+report and prints a fresh one if available, even after a failed build. Save any
+report you want to compare before the next timed build replaces it. Report
+warnings leave the debug build's exit status intact.
+
+The UTF-8 report is capped at 65,536 bytes, with up to 20 main-build task rows
+and task paths capped at 512 characters. Outcome totals include tasks omitted
+from the top list. The [Gradle task timing report](../KOTLIN_RULES.md#reading-the-gradle-task-timing-report)
+section of the Kotlin rules explains all outcomes, including `FROM_CACHE`
+and `UP_TO_DATE`. Task durations can overlap, and `EXECUTED` alone cannot
+establish a cache miss. The task window excludes work before the first task
+and after the last task, which may include the cost of starting the collector
+and compiling its script.
+
+The Tickets App debug builds using Gradle 9.3.1 took 25.072 seconds initially
+and 8.067 seconds on replay. Both had zero cache restores. Fixture tests cover
+`FROM_CACHE` reporting. Most of the measured difference fell outside the
+observed task window, and the earlier slowdown remains unexplained.
 
 ### tools/build_release.bat
 
