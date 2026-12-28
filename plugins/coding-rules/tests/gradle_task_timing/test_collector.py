@@ -8,11 +8,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from gradle_progress import gradle_progress
+
 GRADLE_VERSION = "9.3.1"
 GRADLE_OVERRIDE = "GRADLE_TASK_TIMING_TEST_GRADLE"
-COLLECTOR = (
-    Path(__file__).resolve().parents[2]
-    / "rules/kotlin_setup_files/tools/task_timing.gradle"
+COLLECTOR = Path(__file__).resolve().parents[2] / (
+    "rules/kotlin_setup_files/tools/task_timing.gradle"
 )
 TIMING_FLAG = "TICKETS_GRADLE_TASK_TIMING"
 REPORT = Path("diagnostics/gradle-task-timing.txt")
@@ -74,19 +75,20 @@ def longTask = tasks.register('unicode\\t' + ('界' * 520)) {
     doLast { Thread.sleep(100) }
 }
 tasks.named('many') { dependsOn longTask }
-def sharedPrefix = 'z' * 520
-tasks.register('longPaths')
-(1..5).each { number ->
-    def later = tasks.register("${sharedPrefix}b${number}") {
-        onlyIf { false }
-        doLast {}
+// Only synthetic events guarantee equal durations; the later path arrives first.
+tasks.register('equalDurations') {
+    doLast {
+        def timing = gradle.sharedServices.registrations.gradleTaskTiming.service
+        [b: 'SKIPPED', a: 'NO-SOURCE'].each { suffix, message ->
+            def times = [getStartTime: { 0L }, getEndTime: { 5L }]
+            def result = (times + [getSkipMessage: { message }]) as
+                org.gradle.tooling.events.task.TaskSkippedResult
+            def task = [getTaskPath: { ':' + 'z' * 520 + suffix }] as
+                org.gradle.tooling.events.task.TaskOperationDescriptor
+            timing.get().onFinish([getDescriptor: { task }, getResult: { result }] as
+                org.gradle.tooling.events.task.TaskFinishEvent)
+        }
     }
-    def earlier = tasks.register("${sharedPrefix}a${number}", Copy) {
-        from 'missing.txt'
-        into layout.buildDirectory.dir('empty')
-        mustRunAfter later
-    }
-    tasks.named('longPaths') { dependsOn later, earlier }
 }
 """
 
@@ -171,17 +173,17 @@ class GradleTaskTimingTest(unittest.TestCase):
         if os.name == "nt":
             invocation = [environment["COMSPEC"], "/d", "/c", "call", str(self.gradle)]
         flags = ["--offline", "--build-cache", "--no-daemon", "--no-watch-fs"]
-        result = subprocess.run(
-            [*invocation, *flags, "--console=plain", *tasks],
-            cwd=self.root,
-            env=environment,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            encoding="utf-8",
-            errors="replace",
-            # A fresh user home initializes Gradle and compiles the Kotlin DSL offline.
-            timeout=120,
-        )
+        with gradle_progress(f"Gradle tasks {' '.join(tasks)}"):
+            result = subprocess.run(
+                [*invocation, *flags, "--console=plain", *tasks],
+                cwd=self.root,
+                env=environment,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                encoding="utf-8",
+                errors="replace",
+                timeout=120,  # Fresh user homes compile the Kotlin DSL offline.
+            )
         self.assertEqual(result.returncode, exit_code, result.stdout)
         if flag == "1" and not self.report.is_dir():
             self.assertNotIn("Task timing: report could not be written.", result.stdout)
@@ -262,13 +264,12 @@ class GradleTaskTimingTest(unittest.TestCase):
 
     def test_equal_durations_are_ordered_by_the_untruncated_path(self):
         self._create_consumer()
-        self._run_gradle("longPaths")
+        self._run_gradle("equalDurations")
         _, rows = self._read_report()
-        rows = [row for row in rows if row[2] == ":" + "z" * 511]
-        self.assertEqual(len(rows), 10)
-        # The outcome distinguishes "a" tasks from "b" tasks with the same printed path.
-        self.assertEqual({outcome for _, outcome, _ in rows}, {"NO_SOURCE", "SKIPPED"})
-        self.assertEqual(rows, sorted(rows, key=lambda row: (-row[0], row[1])))
+        path = ":" + "z" * 511
+        # The outcome distinguishes "a" from "b", which share the same printed path.
+        rows = [row for row in rows if row[2] == path]
+        self.assertEqual(rows, [(5, "NO_SOURCE", path), (5, "SKIPPED", path)])
 
     def test_opt_out_does_not_create_report(self):
         self._create_consumer()
