@@ -16,13 +16,15 @@
     "python plugins/coding-rules/skills/apply/apply.py --self-test",
     "python plugins/coding-rules/skills/update-all/update_all.py --self-test",
     "python plugins/coding-rules/skills/sync-codex/sync_skills.py --self-test",
-    "python plugins/coding-rules/rules/flutter_setup_files/icon_transfer/test_icon_transfer_engine.py"
+    "python plugins/coding-rules/rules/flutter_setup_files/icon_transfer/test_icon_transfer_engine.py",
+    "python -m unittest discover -s plugins/coding-rules/tests/gradle_task_timing -p test_*.py -v"
   ],
   "analysis_command_kinds": {
     "python plugins/coding-rules/skills/apply/apply.py --self-test": "test",
     "python plugins/coding-rules/skills/update-all/update_all.py --self-test": "test",
     "python plugins/coding-rules/skills/sync-codex/sync_skills.py --self-test": "test",
-    "python plugins/coding-rules/rules/flutter_setup_files/icon_transfer/test_icon_transfer_engine.py": "test"
+    "python plugins/coding-rules/rules/flutter_setup_files/icon_transfer/test_icon_transfer_engine.py": "test",
+    "python -m unittest discover -s plugins/coding-rules/tests/gradle_task_timing -p test_*.py -v": "test"
   },
   "analysis_commands_seen": {
     "scripts": [
@@ -56,6 +58,9 @@
       "test": "green"
     },
     "python plugins/coding-rules/rules/flutter_setup_files/icon_transfer/test_icon_transfer_engine.py": {
+      "test": "green"
+    },
+    "python -m unittest discover -s plugins/coding-rules/tests/gradle_task_timing -p test_*.py -v": {
       "test": "green"
     }
   },
